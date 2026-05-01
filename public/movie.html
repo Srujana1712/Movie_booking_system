@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineZone - Movie Details</title>
+  <style>
+    :root {
+      --primary-color: #ff3333;
+      --secondary-color: #ffffff;
+      --accent-color: #ff4d4d;
+      --text-color: #ffffff;
+      --dark-bg: #1a1a1a;
+      --card-bg: #2a2a2a;
+      --header-bg: #000000;
+      --button-hover: #e60000;
+      --input-bg: #333333;
+      --border-color: #ff3333;
+    }
+
+    body {
+      background-color: #000000;
+      color: var(--text-color);
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: var(--primary-color);
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .filter-bar {
+      overflow-x: auto;
+      white-space: nowrap;
+      text-align: center;
+      padding: 10px 0;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-bar button {
+      background-color: #1a1a1a;
+      color: var(--text-color);
+      border: 2px solid var(--accent-color);
+      padding: 10px 20px;
+      margin: 5px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: all 0.3s ease;
+      font-weight: bold;
+    }
+
+    .filter-bar button:hover {
+      background-color: var(--accent-color);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(255, 77, 77, 0.3);
+    }
+
+    .movie-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .movie-card {
+      width: 200px;
+      background-color: #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+    }
+
+    .movie-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(255, 51, 51, 0.3);
+      background-color: #2a2a2a;
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .movie-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .movie-info {
+      padding: 15px;
+      background-color: #2a2a2a;
+      border-top: 2px solid var(--border-color);
+    }
+
+    .movie-details {
+      display: none;
+      background-color: #1a1a1a;
+      margin: 20px auto;
+      padding: 30px;
+      border-radius: 16px;
+      max-width: 800px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      border: 2px solid var(--border-color);
+    }
+
+    .book-button {
+      background-color: var(--accent-color);
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: block;
+      margin: 20px auto 0;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .book-button:hover {
+      background-color: var(--button-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(255, 51, 51, 0.3);
+    }
+
+    .movie-title {
+      font-weight: bold;
+      margin: 5px 0;
+      color: var(--primary-color);
+    }
+
+    .movie-rating {
+      font-size: 0.9em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .movie-rating::before {
+      content: "★";
+      color: var(--accent-color);
+    }
+
+    strong {
+      color: var(--accent-color);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>CineZone-Now showing</h1>
+
+  <div class="filter-bar">
+    <button onclick="filterMovies('All')">All</button>
+    <button onclick="filterMovies('English')">English</button>
+    <button onclick="filterMovies('Hindi')">Hindi</button>
+    <button onclick="filterMovies('Kannada')">Kannada</button>
+    <button onclick="filterMovies('Tamil')">Tamil</button>
+    <button onclick="filterMovies('Telugu')">Telugu</button>
+    <button onclick="filterMovies('Malayalam')">Malayalam</button>
+    <button onclick="filterMovies('Marathi')">Marathi</button>
+
+
+  </div>
+
+  <div class="movie-list" id="movieList"></div>
+
+  <div class="movie-details" id="movieDetails"></div>
+
+  <script>
+    const movies = [
+      {
+        title: "HIT:The Third Case",
+        genre: "Crime,Mystery,Thriller",
+        language: "Telugu",
+        image: "images/hit3.jpg",
+        duration: "2h 37min",
+        rating:8.9,
+        description:"Arjun Sarkaar joins Vizag HIT on a mission to solve a series of gritty murders that he had been encountering for some time in his career. His investigation takes him to the four corners of the country, only to put him and his team in the centre of grave danger, leaving him to choose the only way out. Violence.",
+      },
+      {
+        title: "Retro",
+        genre: "Action, Thriller",
+        language: "Tamil",
+        image: "images/retro.jpg",
+        duration: "2h 30min",
+        rating:7.6,
+        description: "A gangster, caught between his love for his wife and the shadows of his violent past, attempts to turn over a new leaf. But walking away isn`t as easy as it seems. As buried secrets resurface and enemies close in, his journey toward peace spirals into chaos. Blending raw emotion with high-octane action, this is a story of love, redemption, and the haunting pull of a life once lived.",
+        
+      },
+      {
+        title: "Tourist family",
+        genre: "Comedy, Drama,Family",
+        language: "Tamil",
+        image: "images/touristfamily.jpg",
+        duration: "2h 8min",
+        rating:9.5,
+        description: "A quirky Sri Lankan family, seeking a fresh start in India, transforms a disconnected neighborhood into a vibrant community with their infectious love and kindness.",
+        
+      },
+      {
+        title: "RAID 2",
+        genre: "Drama ,Thriller",
+        language: "Hindi",
+        image: "images/raid2.jpg",
+        duration: "2h 19min",
+        rating:8.3,
+        description:".A fiery Income Tax officer, Amay Patnaik, confronts the corrupt nexus in Bhoj. Beneath the veneer of honesty lies a sinister operation tied to Dada Bhai, a revered politician. As Amay unravels layers of deceit buried in fields and fortresses, one question looms: will justice prevail, or will power silence the truth?",
+        
+        },
+        {
+        title: "Thudarum",
+        genre: "Drama , Family ,Thriller",
+        language: "Malayalam",
+        image: "images/thudraum.jpg",
+        duration: "2h 46min",
+        rating:9.3,
+        description:"In the quiet hill town of Ranni, Pathanamthitta, Shanmughan navigates life as a humble taxi driver. His heart belongs to one thing - his old Ambassador car. To others, it may just be an ageing vehicle, but to Shanmughan, it is like a part of his family. His life, however, is a journey filled with challenges, proving just how far he is willing to go for something so dear to him.",
+       
+      },
+
+{
+        title: "Good Bad Ugly",
+        genre: "Action,Drama ,Thriller",
+        language: "Tamil",
+        image: "images/goodbad.jpg",
+        duration: "2h 20min",
+        rating:8.4,
+        description:"After spending 17 years in prison to secure a peaceful life for his family, AK emerges to find his son falsely accused of heinous crimes. To clear his son`s name, he must return to the ruthless world he once left behind, confronting dangerous enemies and the haunting shadows of his past.",
+        
+      },
+
+{
+        title: "Thunderbolts",
+        genre: "Action, Adventure, Sci-Fi,Superhero",
+        language: "English",
+        image: "images/thenewavengers.jpg",
+        duration: "2h 7min",
+        rating:8.2,
+        description:"Thunderbolts* are the *New Avengers who mix grit with wit as they bring a new hope to the world.",
+         
+      },
+
+{
+        title: "Suthradaari",
+        genre: "Crime ,Thriller",
+        language: "Kannada",
+        image: "images/suthradari.jpg",
+        duration: "2h 3min",
+        rating:9.9,
+        description:"This synopsis suggests a dark, suspenseful story with a mysterious kidnapper and a sinister motive. The fact that victims take their own lives after release raises questions about psychological manipulation, trauma, or even mind control.",
+        
+      },
+      {
+        title: "Kesari Chapter 2 : The Untold Story of Jallianwala Bagh",
+        genre: "Drama ,Historical",
+        language: "Hindi",
+        image: "images/kesari.jpg",
+        duration: "2h 15min",
+        rating:9.3,
+        description:"Inspired by the annals of history, this is the riveting tale of Sankaran Nair, a fearless and charismatic barrister who waged an epic legal battle against the mighty British Empire, exposing to the world the brutal truth behind the Jallianwala Bagh Massacre.",
+        
+      },
+
+      {
+        title: "Sinners",
+        genre: "Horror ,Thriller",
+        language: "English",
+        image: "images/sinner.jpg",
+        duration: "2h 17min",
+        rating:8.4,
+        description:"Trying to leave their troubled lives behind, the twin brothers return to their hometown to start again, only to discover that an evengreater evil is waiting to welcome them back.",
+
+       
+      },
+
+     {
+        title: "Padakkalam",
+        genre: "Drama ,Comedy, Fantasy,Supernatural",
+        language: "Malayalam",
+        image: "images/padakkalam.jpg",
+        duration: "2h 4min",
+        rating:9.1,
+        description:"Padakkalam is a supernatural comedy-drama with a dose of fantasy, following four comic book-loving, high-scoring front-benchers who emerge as unlikely heroes through a comedy of errors, ultimately saving the day from a charismatic professor with evil intentions.",
+        
+      },
+
+     {
+        title: "Subham",
+        genre: "Horror, Comedy",
+        language: "Telugu",
+        image: "images/subham.jpg",
+        duration: "2h 5min",
+        rating:8.7,
+        description:"In the quiet town of Bheemili in the early 2000s, a simple cable TV operator marries a smart MBA graduate. Life seems normal until every night at 9 PM, his wife begins to act cold, distant, and unrecognizable. Soon, he realizes she`s not the only one - other women in the village exhibit the same eerie behavior.",
+        
+      },
+      {
+        title: "#Single",
+        genre: "Comedy, Romantic",
+        language: "Telugu",
+        image: "images/single.jpg",
+        duration: "2h 9min",
+        rating:9.0,
+        description:"#Single is a Telugu movie starring Sree Vishnu, Ketika Sharma, Aleena Shaji (Ivana) and Vennela Kishore in prominent roles. It is written and directed by Caarthick Raju.",
+        
+      },
+
+      // Add more movie objects here with language
+    ];
+
+    const movieList = document.getElementById('movieList');
+    const movieDetails = document.getElementById('movieDetails');
+
+    function displayMovies(movieArray) {
+      movieList.innerHTML = '';
+      movieArray.forEach((movie, index) => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.innerHTML = `
+          <img src="${movie.image}" alt="${movie.title} poster">
+          <div class="movie-info">
+            <div><strong>${movie.title}</strong></div>
+            <div class="movie-rating">${movie.rating} / 10</div>
+
+          </div>
+        `;
+        card.onclick = () => showDetails(movie);
+        movieList.appendChild(card);
+      });
+    }
+
+    function filterMovies(language) {
+      if (language === 'All') {
+        displayMovies(movies);
+      } else {
+        const filtered = movies.filter(movie => movie.language === language);
+        displayMovies(filtered);
+      }
+    }
+
+    function showDetails(movie) {
+      movieDetails.innerHTML = `
+        <h2>${movie.title}</h2>
+        <img src="${movie.image}" alt="${movie.title} poster" style="width: 100%; max-width: 400px; display: block; margin: 0 auto;">
+        <p><strong>Duration:</strong> ${movie.duration}</p>
+        <p><strong>Genre:</strong> ${movie.genre}</p>
+        <p><strong>Language:</strong> ${movie.language}</p>
+        <p><strong>Rating:</strong> ${movie.rating} / 10</p>
+        <p><strong>Description:</strong> ${movie.description}</p>
+       
+        <button class="book-button" onclick="goToselecttheater('${encodeURIComponent(movie.title)}')">Book Now</button>
+
+      `;
+      
+      movieDetails.style.display = 'block';
+      movieDetails.scrollIntoView({ behavior: 'smooth' });
+    }
+ function goToselecttheater(movieTitle) {
+      // Navigate to the theater selection page with the movie title as a query parameter
+      window.location.href = `select-theater.html?movie=${movieTitle}`;
+    }
+    // Initial display
+    displayMovies(movies);
+  </script>
+
+</body>
+</html>
+
+

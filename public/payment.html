@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Payment - CineZone</title>
+  <style>
+    body {
+      background-color: #000000;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 40px;
+      color: #ff3333;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .payment-container {
+      max-width: 600px;
+      margin: auto;
+      background-color: #1a1a1a;
+      padding: 30px;
+      border-radius: 10px;
+      border: 1px solid #ff3333;
+    }
+    .booking-details {
+      margin-bottom: 30px;
+      padding: 20px;
+      background-color: #2a2a2a;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .booking-details h2 {
+      color: #ff3333;
+      margin: 0 0 15px 0;
+      font-size: 1.5em;
+      text-align: center;
+    }
+    .booking-details p {
+      margin: 10px 0;
+      font-size: 1.1em;
+      color: #ffffff;
+    }
+    .booking-details strong {
+      color: #ff4d4d;
+    }
+    .total {
+      font-size: 28px;
+      font-weight: bold;
+      margin: 20px 0;
+      text-align: center;
+      color: #ff3333;
+      padding: 20px;
+      background-color: #2a2a2a;
+      border-radius: 8px;
+      border: 2px solid #ff3333;
+    }
+    .payment-methods {
+      margin-bottom: 30px;
+    }
+    .payment-methods label {
+      display: block;
+      margin: 10px 0;
+      cursor: pointer;
+      padding: 12px;
+      background-color: #2a2a2a;
+      border-radius: 6px;
+      transition: background-color 0.3s;
+    }
+    .payment-methods label:hover {
+      background-color: #3a3a3a;
+    }
+    input[type="radio"] {
+      margin-right: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background-color: #ff3333;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #ff4d4d;
+    }
+
+    /* Popup styles */
+    #confirmationPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .popup-card {
+      background-color: #1a1a1a;
+      color: #ffffff;
+      padding: 25px;
+      border-radius: 10px;
+      text-align: left;
+      width: 320px;
+      box-shadow: 0 0 15px rgba(255, 51, 51, 0.3);
+      position: relative;
+      border: 2px solid #ff3333;
+    }
+
+    .popup-card h2 {
+      color: #ff3333;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .popup-card p {
+      margin: 10px 0;
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .popup-card strong {
+      color: #ff3333;
+    }
+
+    .popup-card button {
+      background-color: #ff3333;
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      margin-top: 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .popup-card button:hover {
+      background-color: #ff4d4d;
+    }
+
+    .success-icon {
+      text-align: center;
+      font-size: 48px;
+      color: #ff3333;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Complete Your Payment</h1>
+
+  <div class="payment-container">
+    <div class="booking-details">
+      <h2>Booking Summary</h2>
+      <p><strong>Movie:</strong> <span id="movieTitle"></span></p>
+      <p><strong>Showtime:</strong> <span id="showtimeInfo"></span></p>
+      <p><strong>Seats:</strong> <span id="selectedSeatsInfo"></span></p>
+    </div>
+
+    <div class="total">
+      Total Amount: ₹<span id="totalAmount">0</span>
+    </div>
+
+    <div class="payment-methods">
+      <h2 style="color: #ff3333; margin-bottom: 15px;">Select Payment Method</h2>
+      <label>
+        <input type="radio" name="payment" value="upi" checked> UPI Payment
+      </label>
+      <label>
+        <input type="radio" name="payment" value="card"> Credit/Debit Card
+      </label>
+      <label>
+        <input type="radio" name="payment" value="netbanking"> Net Banking
+      </label>
+    </div>
+
+    <button onclick="processPayment()">Pay Now</button>
+  </div>
+
+  <!-- Confirmation Popup -->
+  <div id="confirmationPopup">
+    <div class="popup-card">
+      <div class="success-icon">✓</div>
+      <h2>Booking Confirmed!</h2>
+      <p><strong>Booking ID:</strong> <span id="bookingId"></span></p>
+      <p><strong>Movie:</strong> <span id="confirmMovieTitle"></span></p>
+      <p><strong>Theater:</strong> <span id="confirmTheater"></span></p>
+      <p><strong>Screen:</strong> <span id="confirmScreen"></span></p>
+      <p><strong>Date:</strong> <span id="confirmDate"></span></p>
+      <p><strong>Time:</strong> <span id="confirmTime"></span></p>
+      <p><strong>Seats:</strong> <span id="confirmSeats"></span></p>
+      <p><strong>Amount Paid:</strong> ₹<span id="confirmAmount"></span></p>
+      <button onclick="window.location.href='homepage.html'">Back to Home</button>
+    </div>
+  </div>
+
+  <script>
+    window.onload = function() {
+      const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+      if (!bookingData) {
+        alert('No booking data found');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      document.getElementById('movieTitle').textContent = bookingData.movie;
+      document.getElementById('showtimeInfo').textContent = bookingData.showtime;
+      document.getElementById('selectedSeatsInfo').textContent = bookingData.selectedSeats.join(', ');
+      document.getElementById('totalAmount').textContent = bookingData.totalPrice;
+    };
+
+    function processPayment() {
+      const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+      const user = JSON.parse(localStorage.getItem('user'));
+      const bookingId = generateBookingId();
+      
+      // Get selected payment method
+      const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+      
+      // Update confirmation popup
+      document.getElementById('bookingId').textContent = bookingId;
+      document.getElementById('confirmMovieTitle').textContent = bookingData.movie;
+      document.getElementById('confirmTheater').textContent = bookingData.location;
+      document.getElementById('confirmScreen').textContent = bookingData.screen;
+      document.getElementById('confirmDate').textContent = bookingData.date;
+      document.getElementById('confirmTime').textContent = bookingData.showtime;
+      document.getElementById('confirmSeats').textContent = bookingData.selectedSeats.join(', ');
+      document.getElementById('confirmAmount').textContent = bookingData.totalPrice;
+      
+      // Save booking to database
+      const bookingDetails = {
+        movie: bookingData.movie,
+        location: bookingData.location,
+        showtime: `${bookingData.date} ${bookingData.showtime}`,
+        screen: bookingData.screen,
+        selectedSeats: bookingData.selectedSeats,
+        totalPrice: bookingData.totalPrice,
+        paymentMethod: paymentMethod,
+        user: user
+      };
+
+      // Save to database
+      fetch('http://localhost:3000/api/bookings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(bookingDetails)
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log('Booking saved:', data);
+        
+        // Save to localStorage for history
+        const booking = {
+          bookingId: bookingId,
+          userId: user ? user.id : null,
+          movie: bookingData.movie,
+          date: bookingData.date,
+          time: bookingData.showtime,
+          seats: bookingData.selectedSeats,
+          amount: bookingData.totalPrice,
+          theater: bookingData.location
+        };
+
+        // Get existing bookings or initialize empty array
+        const existingBookings = JSON.parse(localStorage.getItem('bookingHistory') || '[]');
+        existingBookings.push(booking);
+        localStorage.setItem('bookingHistory', JSON.stringify(existingBookings));
+        
+        // Show confirmation popup
+        document.getElementById('confirmationPopup').style.display = 'flex';
+        
+        // Clear the booking data
+        localStorage.removeItem('bookingData');
+      })
+      .catch(error => {
+        console.error('Error saving booking:', error);
+        alert('There was an error processing your booking. Please try again.');
+      });
+    }
+
+    function generateBookingId() {
+      return 'BK' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Select Seats - CineZone</title>
+  <style>
+    :root {
+      --primary-color: #ff6666;
+      --secondary-color: #ffffff;
+      --accent-color: #ff8080;
+      --text-color: #ffffff;
+      --dark-bg: #1a1a1a;
+      --card-bg: #2a2a2a;
+      --header-bg: #000000;
+      --button-hover: #ff4d4d;
+      --border-color: #ff9999;
+      --seat-available: #2a2a2a;
+      --seat-selected: #cc0000;
+      --seat-occupied: #4d4d4d;
+    }
+
+    body {
+      background-color: #000000;
+      color: var(--text-color);
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #ff3333;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2.2em;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .theater-container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      perspective: 1000px;
+    }
+
+    .screen-container {
+      position: relative;
+      width: 75%;
+      margin: 20px auto;
+      text-align: center;
+    }
+
+    .screen {
+      background: linear-gradient(to right, #ff3333, #ff6666, #ff3333);
+      height: 4px;
+      width: 100%;
+      border-radius: 2px;
+      box-shadow: 0 0 10px rgba(255, 51, 51, 0.3);
+    }
+
+    .screen-text {
+      color: #808080;
+      font-size: 0.9em;
+      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px rgba(128, 128, 128, 0.5);
+    }
+
+    .seats-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 50px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .seat {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--border-color);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background-color: var(--seat-available);
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .seat:hover:not(.occupied) {
+      background-color: var(--accent-color);
+      transform: scale(1.1);
+      border-color: var(--primary-color);
+    }
+
+    .seat.selected {
+      background-color: var(--seat-selected);
+      color: white;
+      transform: scale(1.1);
+      border-color: var(--primary-color);
+      box-shadow: 0 0 10px rgba(204, 0, 0, 0.5);
+    }
+
+    .seat.occupied {
+      background-color: var(--seat-occupied);
+      cursor: not-allowed;
+      border-color: #666;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 15px 30px;
+      background-color: #ff3333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:disabled {
+      background-color: #666;
+      cursor: not-allowed;
+    }
+
+    .row-label {
+      width: 30px;
+      text-align: center;
+      color: #ff3333;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Select Your Seats</h1>
+  
+  <div class="theater-container">
+    <div class="screen-container">
+      <div class="screen-text">SCREEN THIS SIDE</div>
+      <div class="screen"></div>
+    </div>
+    <div class="seats-container" id="seatsContainer"></div>
+    <button onclick="proceedToPayment()" id="proceedBtn" disabled>Proceed to Payment</button>
+  </div>
+
+  <script>
+    // Global variables
+    let selectedSeats = new Set();
+    let bookingData = null;
+
+    // Seat configuration
+    const ROWS = [
+      { letter: 'A', seats: 12 },
+      { letter: 'B', seats: 12 },
+      { letter: 'C', seats: 12 },
+      { letter: 'D', seats: 14 },
+      { letter: 'E', seats: 14 },
+      { letter: 'F', seats: 14 }
+    ];
+
+    const PRICES = {
+      'A': 150,
+      'B': 150,
+      'C': 150,
+      'D': 200,
+      'E': 200,
+      'F': 250
+    };
+
+    function toggleSeat(seat) {
+      if (seat.classList.contains('occupied')) return;
+      
+      const seatId = seat.dataset.seatId;
+      if (seat.classList.contains('selected')) {
+        seat.classList.remove('selected');
+        selectedSeats.delete(seatId);
+      } else {
+        seat.classList.add('selected');
+        selectedSeats.add(seatId);
+      }
+      
+      document.getElementById('proceedBtn').disabled = selectedSeats.size === 0;
+    }
+
+    function createSeats() {
+      const container = document.getElementById('seatsContainer');
+      container.innerHTML = ''; // Clear existing seats
+
+      ROWS.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'row';
+
+        // Add row label
+        const label = document.createElement('div');
+        label.className = 'row-label';
+        label.textContent = row.letter;
+        rowDiv.appendChild(label);
+
+        // Create seats
+        for (let i = 1; i <= row.seats; i++) {
+          const seat = document.createElement('div');
+          seat.className = 'seat';
+          seat.textContent = i;
+          
+          const seatId = `${row.letter}${i}`;
+          seat.dataset.seatId = seatId;
+          
+          // Randomly mark some seats as occupied (20% chance)
+          if (Math.random() < 0.2) {
+            seat.classList.add('occupied');
+          }
+          
+          seat.onclick = () => toggleSeat(seat);
+          rowDiv.appendChild(seat);
+        }
+
+        container.appendChild(rowDiv);
+      });
+    }
+
+    function proceedToPayment() {
+      if (selectedSeats.size === 0) {
+        alert('Please select at least one seat');
+        return;
+      }
+
+      const seatDetails = Array.from(selectedSeats).map(seatId => {
+        const rowLetter = seatId.charAt(0);
+        return {
+          seatId: seatId,
+          price: PRICES[rowLetter]
+        };
+      });
+
+      const totalAmount = seatDetails.reduce((sum, seat) => sum + seat.price, 0);
+
+      const updatedBooking = {
+        ...bookingData,
+        selectedSeats: Array.from(selectedSeats),
+        totalPrice: totalAmount,
+        seatPrices: seatDetails
+      };
+
+      localStorage.setItem('bookingData', JSON.stringify(updatedBooking));
+      window.location.href = 'payment.html';
+    }
+
+    // Initialize when page loads
+    window.onload = function() {
+      console.log('Initializing seat selection...');
+      
+      // Get booking data
+      try {
+        bookingData = JSON.parse(localStorage.getItem('bookingData'));
+        if (!bookingData) {
+          console.log('No booking data found');
+          const today = new Date();
+          const formattedDate = today.toISOString().split('T')[0];
+          bookingData = {
+            movie: 'Test Movie',
+            screen: 'Screen 1',
+            date: formattedDate,
+            showtime: '12:00 PM',
+            theater: 'CineZone Theater, Bengaluru'
+          };
+        }
+        
+        // Ensure date is set
+        if (!bookingData.date) {
+          const today = new Date();
+          bookingData.date = today.toISOString().split('T')[0];
+        }
+        
+        console.log('Booking data:', bookingData);
+        
+        // Create seats
+        createSeats();
+        console.log('Seats created successfully');
+      } catch (error) {
+        console.error('Error initializing:', error);
+      }
+    };
+  </script>
+</body>
+</html>
